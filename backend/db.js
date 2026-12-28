@@ -1,5 +1,8 @@
 const mysql = require("mysql2");
 const fs = require("fs");
+const caCertificate = process.env.DB_SSL_CA_CERT
+  ? process.env.DB_SSL_CA_CERT.replace(/\\n/g, '\n')
+  : fs.readFileSync(process.env.DB_SSL_CA)
 const db = mysql.createPool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 4000),
@@ -7,7 +10,7 @@ const db = mysql.createPool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   ssl: {
-    ca: fs.readFileSync(process.env.DB_SSL_CA),
+    ca: caCertificate,
     rejectUnauthorized: true
   },
   waitForConnections: true,
