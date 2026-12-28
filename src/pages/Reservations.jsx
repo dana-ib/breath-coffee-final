@@ -27,7 +27,7 @@ function Reservations() {
 
     try {
       const response = await fetch(
-        'http://localhost:5000/api/reservations',
+        `${import.meta.env.VITE_API_URL}/api/reservations`,
         {
           method: 'POST',
           headers: {
