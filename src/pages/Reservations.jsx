@@ -11,6 +11,8 @@ function Reservations() {
     requests: '',
   })
 
+  const [loading, setLoading] = useState(false)
+
   function handleChange(e) {
     setFormData({
       ...formData,
@@ -18,20 +20,48 @@ function Reservations() {
     })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
-    alert('Your reservation request has been received! ♡')
+    setLoading(true)
 
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      date: '',
-      time: '',
-      guests: '2',
-      requests: '',
-    })
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/reservations',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || 'Failed to submit reservation.'
+        )
+      }
+
+      alert('Your reservation request has been received! ♡')
+
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        date: '',
+        time: '',
+        guests: '2',
+        requests: '',
+      })
+    } catch (error) {
+      console.error('Reservation error:', error)
+      alert(error.message || 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -137,8 +167,14 @@ function Reservations() {
             />
           </div>
 
-          <button type="submit" className="reservation-submit">
-            Confirm Reservation ♡
+          <button
+            type="submit"
+            className="reservation-submit"
+            disabled={loading}
+          >
+            {loading
+              ? 'Submitting...'
+              : 'Confirm Reservation ♡'}
           </button>
         </form>
       </section>
