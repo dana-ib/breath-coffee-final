@@ -8,6 +8,8 @@ function Contact() {
     message: '',
   })
 
+  const [loading, setLoading] = useState(false)
+
   function handleChange(e) {
     setFormData({
       ...formData,
@@ -15,17 +17,45 @@ function Contact() {
     })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
-    alert('Thank you for reaching out to Breath! ♡')
+    setLoading(true)
 
-    setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: '',
-    })
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/contact',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || 'Failed to send your message.'
+        )
+      }
+
+      alert('Thank you for reaching out to Breath! ♡')
+
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        message: '',
+      })
+    } catch (error) {
+      console.error('Contact error:', error)
+      alert(error.message || 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -140,8 +170,12 @@ function Contact() {
             />
           </div>
 
-          <button type="submit" className="contact-submit">
-            Send Message ♡
+          <button
+            type="submit"
+            className="contact-submit"
+            disabled={loading}
+          >
+            {loading ? 'Sending...' : 'Send Message ♡'}
           </button>
 
         </form>
